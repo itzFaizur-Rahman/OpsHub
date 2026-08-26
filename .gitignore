@@ -1,0 +1,27 @@
+# Maven Build Artifacts
+**/target/
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# IDE & Editor Files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+*.log
+
+# OS Metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpsHub Monitoring Dashboard</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --border: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --accent-purple: #a855f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-primary);
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--accent-green);
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            background-color: #3b82f6;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #2563eb;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .service-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .status-pill {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-up {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        .status-down {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .chart-container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 24px;
+            height: 380px;
+        }
+
+        .table-container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo-group">
+            <h1>OpsHub Performance Monitor</h1>
+            <div class="badge-live">
+                <span class="pulse-dot"></span>
+                <span>POLLING ACTIVE</span>
+            </div>
+        </div>
+        <div class="controls">
+            <span id="last-update" style="font-size: 0.85rem; color: var(--text-secondary);">Last updated: Just now</span>
+            <button class="btn" onclick="fetchData()">Refresh Now</button>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid-cards" id="summary-cards">
+        <div class="card">
+            <div class="card-header">
+                <span class="service-title">User Service (:8081)</span>
+                <span class="status-pill status-up" id="user-service-status">CHECKING...</span>
+            </div>
+            <div class="metric-row"><span>Uptime:</span><span class="metric-value" id="user-service-uptime">--%</span></div>
+            <div class="metric-row"><span>Avg Latency:</span><span class="metric-value" id="user-service-avg">-- ms</span></div>
+            <div class="metric-row"><span>Total Checks:</span><span class="metric-value" id="user-service-checks">--</span></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="service-title">Task Service (:8082)</span>
+                <span class="status-pill status-up" id="task-service-status">CHECKING...</span>
+            </div>
+            <div class="metric-row"><span>Uptime:</span><span class="metric-value" id="task-service-uptime">--%</span></div>
+            <div class="metric-row"><span>Avg Latency:</span><span class="metric-value" id="task-service-avg">-- ms</span></div>
+            <div class="metric-row"><span>Total Checks:</span><span class="metric-value" id="task-service-checks">--</span></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="service-title">Monitoring Service (:8083)</span>
+                <span class="status-pill status-up">SELF: UP</span>
+            </div>
+            <div class="metric-row"><span>Poll Interval:</span><span class="metric-value">30 seconds</span></div>
+            <div class="metric-row"><span>Architecture:</span><span class="metric-value">Microservices / REST</span></div>
+            <div class="metric-row"><span>Database Isolation:</span><span class="metric-value">1 DB Per Service</span></div>
+        </div>
+    </div>
+
+    <!-- Latency Chart -->
+    <div class="chart-container">
+        <h3 style="margin-bottom: 16px; font-size: 1rem; color: var(--text-secondary);">Response Time (ms) History</h3>
+        <div style="height: 300px;">
+            <canvas id="latencyChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Logs Table -->
+    <div class="table-container">
+        <h3 style="margin-bottom: 16px; font-size: 1rem; color: var(--text-secondary);">Recent Health Check Audit Log</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Service Name</th>
+                    <th>Response Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="logs-table-body">
+                <tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">Loading health events...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        let latencyChart = null;
+
+        function initChart() {
+            const ctx = document.getElementById('latencyChart').getContext('2d');
+            latencyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'User Service',
+                            data: [],
+                            borderColor: '#38bdf8',
+                            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Task Service',
+                            data: [],
+                            borderColor: '#a855f7',
+                            backgroundColor: 'rgba(168, 85, 247, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: { color: '#334155' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#334155' },
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: val => val + ' ms'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#f8fafc' }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function fetchData() {
+            try {
+                // Fetch summaries
+                const summaryRes = await fetch('/metrics/summary');
+                if (summaryRes.ok) {
+                    const summaries = await summaryRes.json();
+                    summaries.forEach(s => updateCard(s));
+                }
+
+                // Fetch recent metrics
+                const userRes = await fetch('/metrics/user-service?limit=20');
+                const taskRes = await fetch('/metrics/task-service?limit=20');
+                const allLogsRes = await fetch('/metrics?limit=15');
+
+                if (userRes.ok && taskRes.ok) {
+                    const userData = (await userRes.json()).reverse();
+                    const taskData = (await taskRes.json()).reverse();
+
+                    const timestamps = Array.from(new Set([
+                        ...userData.map(d => new Date(d.timestamp).toLocaleTimeString()),
+                        ...taskData.map(d => new Date(d.timestamp).toLocaleTimeString())
+                    ])).slice(-20);
+
+                    latencyChart.data.labels = timestamps;
+                    latencyChart.data.datasets[0].data = userData.map(d => d.responseTimeMs);
+                    latencyChart.data.datasets[1].data = taskData.map(d => d.responseTimeMs);
+                    latencyChart.update();
+                }
+
+                if (allLogsRes.ok) {
+                    const logs = await allLogsRes.json();
+                    renderLogsTable(logs);
+                }
+
+                document.getElementById('last-update').innerText = 'Last updated: ' + new Date().toLocaleTimeString();
+            } catch (err) {
+                console.error("Failed to fetch monitoring data", err);
+            }
+        }
+
+        function updateCard(summary) {
+            const prefix = summary.serviceName;
+            const statusElem = document.getElementById(`${prefix}-status`);
+            const uptimeElem = document.getElementById(`${prefix}-uptime`);
+            const avgElem = document.getElementById(`${prefix}-avg`);
+            const checksElem = document.getElementById(`${prefix}-checks`);
+
+            if (statusElem) {
+                statusElem.innerText = summary.currentStatus;
+                statusElem.className = 'status-pill ' + (summary.currentStatus === 'UP' ? 'status-up' : 'status-down');
+            }
+            if (uptimeElem) uptimeElem.innerText = summary.uptimePercentage + '%';
+            if (avgElem) avgElem.innerText = summary.avgResponseTimeMs + ' ms';
+            if (checksElem) checksElem.innerText = summary.totalChecks;
+        }
+
+        function renderLogsTable(logs) {
+            const tbody = document.getElementById('logs-table-body');
+            if (!logs || logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-secondary);">No polling records yet. Waiting for scheduled cycle...</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = logs.map(l => `
+                <tr>
+                    <td>${new Date(l.timestamp).toLocaleString()}</td>
+                    <td><strong>${l.serviceName}</strong></td>
+                    <td>${l.responseTimeMs} ms</td>
+                    <td>
+                        <span class="status-pill ${l.status === 'UP' ? 'status-up' : 'status-down'}">${l.status}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            fetchData();
+            setInterval(fetchData, 5000); // Polling UI refresh every 5s
+        });
+    </script>
+</body>
+</html>

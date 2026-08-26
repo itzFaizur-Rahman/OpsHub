@@ -1,0 +1,343 @@
+{
+  "info": {
+    "_postman_id": "opshub-platform-collection-v1",
+    "name": "OpsHub Microservices Platform",
+    "description": "Complete Postman collection covering all endpoints across User Service (:8081), Task Service (:8082), and Monitoring Service (:8083).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "User Service (:8081)",
+      "item": [
+        {
+          "name": "Get User Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Create User (Developer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Smith\",\n  \"email\": \"alice.smith@opshub.io\",\n  \"role\": \"DEVELOPER\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/users",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Create User (Manager)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob Manager\",\n  \"email\": \"bob.manager@opshub.io\",\n  \"role\": \"MANAGER\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/users",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/users",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/users/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["users", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Smith Updated\",\n  \"email\": \"alice.smith@opshub.io\",\n  \"role\": \"DEVELOPER\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/users/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["users", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/users/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["users", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Task Service (:8082)",
+      "item": [
+        {
+          "name": "Get Task Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Create Bug Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Null pointer on checkout page\",\n  \"description\": \"Happens when session token expires\",\n  \"taskType\": \"BUG\",\n  \"severity\": \"HIGH\",\n  \"stepsToReproduce\": \"1. Add item\\n2. Wait 15 mins\\n3. Click pay\",\n  \"assignedUserId\": 1,\n  \"notificationChannel\": \"EMAIL\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8082/tasks",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["tasks"]
+            }
+          }
+        },
+        {
+          "name": "Create Feature Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Add OAuth2 SSO Integration\",\n  \"description\": \"Integrate with Okta / Google Workspace\",\n  \"taskType\": \"FEATURE\",\n  \"storyPoints\": 8,\n  \"targetRelease\": \"v2.0\",\n  \"assignedUserId\": 1,\n  \"notificationChannel\": \"CONSOLE\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8082/tasks",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["tasks"]
+            }
+          }
+        },
+        {
+          "name": "List All Tasks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/tasks",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["tasks"]
+            }
+          }
+        },
+        {
+          "name": "Filter Tasks by Status (TODO)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/tasks?status=TODO",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "TODO"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Transition Task Status (IN_PROGRESS)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8082/tasks/1/status",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["tasks", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "Delete Task",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/tasks/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["tasks", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Monitoring Service (:8083)",
+      "item": [
+        {
+          "name": "Get Monitoring Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Get All Summaries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/metrics/summary",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["metrics", "summary"]
+            }
+          }
+        },
+        {
+          "name": "Get User Service Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/metrics/user-service?limit=20",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["metrics", "user-service"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Task Service Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8083/metrics/task-service/summary",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["metrics", "task-service", "summary"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
