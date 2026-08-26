@@ -261,42 +261,6 @@ Features:
 
 ---
 
-## 9. How to Push to GitHub
-
-Follow these steps in your terminal to push this project to your GitHub repository:
-
-### Step 1: Initialize Git Repository & Commit
-```powershell
-cd "c:\Users\Faizu\Desktop\Testing Project"
-
-# Initialize git repository
-git init
-
-# Add all files (respecting .gitignore)
-git add .
-
-# Make the initial commit
-git commit -m "feat: complete OpsHub microservices platform with monitoring and python automation"
-```
-
-### Step 2: Set Main Branch & Link Remote Repository
-Replace `<YOUR_GITHUB_REPO_URL>` with your GitHub repository URL (e.g., `https://github.com/your-username/opshub.git`):
-```powershell
-# Rename branch to main
-git branch -M main
-
-# Add your GitHub remote repository
-git remote add origin <YOUR_GITHUB_REPO_URL>
-
-# Push to GitHub
-git push -u origin main
-```
-
----
-
-## 10. 60-Second Interview Elevator Pitch
-
-> *"I built OpsHub, a task management and performance monitoring platform split into three Spring Boot microservices — User, Task, and a Monitoring service that polls the other two and stores response-time and uptime metrics, similar in spirit to a scaled-down Dynatrace.*
 > 
 > *Each service owns its own database with no shared tables, and services communicate strictly over REST. In the Task service, I implemented polymorphic tasks using Single Table Inheritance for Bugs and Features and a Strategy pattern for notifications.*
 > 
